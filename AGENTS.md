@@ -190,7 +190,7 @@ async def test_something(db_session):
 ## Environment Variables
 
 Key runtime configuration:
-- `LOKI_PROVIDER` - Provider: claude (default), codex, gemini
+- `LOKI_PROVIDER` - Provider: opencode (default), claude, codex, gemini, cline, aider
 - `LOKI_DASHBOARD_PORT` - Dashboard port (default: 57374)
 - `LOKI_MAX_ITERATIONS` - Max RARV loops (default: 1000)
 - `LOKI_ALLOW_HAIKU` - Enable Haiku for fast tier (default: false)

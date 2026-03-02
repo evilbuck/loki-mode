@@ -433,7 +433,7 @@ show_help() {
     echo "  help             Show this help"
     echo ""
     echo "Options for 'start':"
-    echo "  --provider NAME  AI provider: claude (default), codex, gemini, cline, aider"
+    echo "  --provider NAME  AI provider: opencode (default), claude, codex, gemini, cline, aider"
     echo "  --parallel       Enable parallel mode with git worktrees"
     echo "  --bg, --background  Run in background mode"
     echo "  --simple         Force simple complexity tier (3 phases)"
@@ -450,7 +450,7 @@ show_help() {
     echo "  --dry-run          Preview generated PRD without starting"
     echo "  --no-start         Generate PRD but don't start execution"
     echo "  --output FILE      Save PRD to custom path"
-    echo "  --provider NAME    AI provider: claude (default), codex, gemini, cline, aider"
+    echo "  --provider NAME    AI provider: opencode (default), claude, codex, gemini, cline, aider"
     echo "  --parallel         Enable parallel mode with git worktrees"
     echo "  --budget USD       Set cost budget limit"
     echo ""
@@ -499,7 +499,7 @@ cmd_start() {
                 echo "  PRD                   Path to PRD file (optional)"
                 echo ""
                 echo "Options:"
-                echo "  --provider NAME       AI provider: claude (default), codex, gemini, cline, aider"
+                echo "  --provider NAME       AI provider: opencode (default), claude, codex, gemini, cline, aider"
                 echo "  --parallel            Enable parallel mode with git worktrees"
                 echo "  --bg, --background    Run in background mode"
                 echo "  --simple              Force simple complexity tier (3 phases)"
@@ -784,7 +784,7 @@ cmd_start() {
     fi
 
     # Determine effective provider for display
-    local effective_provider="${provider:-${LOKI_PROVIDER:-claude}}"
+    local effective_provider="${provider:-${LOKI_PROVIDER:-opencode}}"
 
     # Handle sandbox mode - delegate to sandbox.sh
     # Skip if we're already inside a sandbox (IS_SANDBOX=1 or /.dockerenv exists)
@@ -1377,7 +1377,7 @@ cmd_status() {
     if [ -f "$LOKI_DIR/state/provider" ]; then
         saved_provider=$(cat "$LOKI_DIR/state/provider" 2>/dev/null)
     fi
-    local current_provider="${saved_provider:-${LOKI_PROVIDER:-claude}}"
+    local current_provider="${saved_provider:-${LOKI_PROVIDER:-opencode}}"
     # Show provider with capability
     local capability="full features"
     case "$current_provider" in
@@ -1470,7 +1470,7 @@ cmd_status_json() {
     local skill_dir="$SKILL_DIR"
     local loki_dir="$LOKI_DIR"
     local dashboard_port="${LOKI_DASHBOARD_PORT:-57374}"
-    local env_provider="${LOKI_PROVIDER:-claude}"
+    local env_provider="${LOKI_PROVIDER:-opencode}"
 
     python3 -c "
 import json, os, sys, time
@@ -1673,7 +1673,7 @@ cmd_provider_show() {
         saved_provider=$(cat "$LOKI_DIR/state/provider" 2>/dev/null)
     fi
 
-    local current="${positional_arg:-${saved_provider:-${LOKI_PROVIDER:-claude}}}"
+    local current="${positional_arg:-${saved_provider:-${LOKI_PROVIDER:-opencode}}}"
 
     echo -e "${BOLD}Current Provider${NC}"
     echo ""
@@ -1766,7 +1766,7 @@ cmd_provider_list() {
     if [ -f "$LOKI_DIR/state/provider" ]; then
         saved_provider=$(cat "$LOKI_DIR/state/provider" 2>/dev/null)
     fi
-    local current="${saved_provider:-${LOKI_PROVIDER:-claude}}"
+    local current="${saved_provider:-${LOKI_PROVIDER:-opencode}}"
 
     # Check which CLIs are installed
     local claude_status="${RED}not installed${NC}"
@@ -1817,7 +1817,7 @@ cmd_provider_list() {
 }
 
 cmd_provider_info() {
-    local provider="${1:-${LOKI_PROVIDER:-claude}}"
+    local provider="${1:-${LOKI_PROVIDER:-opencode}}"
 
     echo -e "${BOLD}Provider: $provider${NC}"
     echo ""
@@ -2867,7 +2867,7 @@ cmd_run() {
                 echo "  --dry-run          Preview generated PRD without starting"
                 echo "  --no-start         Generate PRD but don't start execution"
                 echo "  --output FILE      Save PRD to custom path"
-                echo "  --provider NAME    AI provider: claude (default), codex, gemini, cline, aider"
+                echo "  --provider NAME    AI provider: opencode (default), claude, codex, gemini, cline, aider"
                 echo "  --parallel         Enable parallel mode with git worktrees"
                 echo "  --bg, --background Run in background mode"
                 echo "  --simple           Force simple complexity tier"
@@ -3315,7 +3315,7 @@ cmd_issue() {
                 echo "  --output FILE      Save PRD to custom path (default: .loki/prd-issue-N.md)"
                 echo ""
                 echo "Options passed to 'start' (when --start is used):"
-                echo "  --provider NAME    AI provider: claude (default), codex, gemini, cline, aider"
+                echo "  --provider NAME    AI provider: opencode (default), claude, codex, gemini, cline, aider"
                 echo "  --parallel         Enable parallel mode with git worktrees"
                 echo "  --bg, --background Run in background mode"
                 echo ""
@@ -3664,7 +3664,7 @@ cmd_watch() {
         fi
 
         # Provider info
-        local prov="${LOKI_PROVIDER:-claude}"
+        local prov="${LOKI_PROVIDER:-opencode}"
         if [ -f "$LOKI_DIR/state/provider" ]; then
             prov=$(cat "$LOKI_DIR/state/provider" 2>/dev/null || echo "$prov")
         fi
@@ -4028,7 +4028,7 @@ cmd_config() {
             echo "  model.planning       Model for planning tier"
             echo "  model.development    Model for development tier"
             echo "  model.fast           Model for fast tier"
-            echo "  provider             Default AI provider: claude, codex, gemini, cline, aider"
+            echo "  provider             Default AI provider: opencode, claude, codex, gemini, cline, aider"
             echo "  issue.provider       Default issue provider: github, gitlab, jira, azure_devops"
             echo "  blind_validation     Blind validation mode: true, false (default: true)"
             echo "  adversarial_testing  Adversarial testing: true, false (default: true)"
@@ -4238,7 +4238,7 @@ cmd_config_show() {
     echo "  sync:             ${LOKI_GITHUB_SYNC:-false}"
     echo ""
     echo "Provider:"
-    echo "  provider:         ${LOKI_PROVIDER:-claude}"
+    echo "  provider:         ${LOKI_PROVIDER:-opencode}"
     echo ""
     echo "Execution:"
     echo "  complexity:       ${LOKI_COMPLEXITY:-auto}"
@@ -6826,7 +6826,7 @@ Tasks:
         # Invoke Claude to execute the phase
         local phase_exit=0
         if [ -n "$phase_prompt" ]; then
-            local provider_name="${LOKI_PROVIDER:-claude}"
+            local provider_name="${LOKI_PROVIDER:-opencode}"
             case "$provider_name" in
                 claude)
                     { (cd "$codebase_path" && claude --dangerously-skip-permissions -p "$phase_prompt" --output-format stream-json --verbose 2>&1) | \
@@ -6997,7 +6997,7 @@ IMPORTANT RULES:
 - Do NOT use emojis anywhere in the documentation"
 
         local doc_exit=0
-        local provider_name="${LOKI_PROVIDER:-claude}"
+        local provider_name="${LOKI_PROVIDER:-opencode}"
         case "$provider_name" in
             claude)
                 { (cd "$codebase_path" && claude --dangerously-skip-permissions -p "$doc_prompt" --output-format stream-json --verbose 2>&1) | \
@@ -10712,7 +10712,7 @@ cmd_remote() {
     fi
 
     # Remote control is Claude-only
-    local provider="${LOKI_PROVIDER:-claude}"
+    local provider="${LOKI_PROVIDER:-opencode}"
     if [ "$provider" != "claude" ]; then
         echo -e "${RED}Error: Remote Control is only available with Claude provider${NC}"
         echo "Current provider: $provider"

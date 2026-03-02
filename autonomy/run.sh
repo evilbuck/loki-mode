@@ -15,7 +15,7 @@
 #   ./autonomy/run.sh --parallel ./prd.md      # Parallel mode with PRD
 #
 # Environment Variables:
-#   LOKI_PROVIDER       - AI provider: claude (default), codex, gemini
+#   LOKI_PROVIDER       - AI provider: opencode (default), claude, codex, gemini, cline, aider
 #   LOKI_MAX_RETRIES    - Max retry attempts (default: 50)
 #   LOKI_BASE_WAIT      - Base wait time in seconds (default: 60)
 #   LOKI_MAX_WAIT       - Max wait time in seconds (default: 3600)
@@ -629,8 +629,8 @@ COMPLEXITY_TIER=${LOKI_COMPLEXITY:-auto}
 DETECTED_COMPLEXITY=""
 
 # Multi-Provider Support (v5.0.0)
-# Provider: claude (default), codex, gemini
-LOKI_PROVIDER=${LOKI_PROVIDER:-claude}
+# Provider: opencode (default), claude, codex, gemini, cline, aider
+LOKI_PROVIDER=${LOKI_PROVIDER:-opencode}
 
 # Source provider configuration
 PROVIDERS_DIR="$PROJECT_DIR/providers"
@@ -1124,7 +1124,7 @@ get_iteration_duration_ms() {
 #===============================================================================
 
 validate_api_keys() {
-    local provider="${LOKI_PROVIDER:-claude}"
+    local provider="${LOKI_PROVIDER:-opencode}"
 
     # CLI tools (claude, codex, gemini) use their own login sessions.
     # Only require API keys inside Docker/K8s where CLI login isn't available.
@@ -2790,7 +2790,7 @@ BUDGET_EOF
 
 # Write .loki/pricing.json based on active provider
 _write_pricing_json() {
-    local provider="${LOKI_PROVIDER:-claude}"
+    local provider="${LOKI_PROVIDER:-opencode}"
     local updated
     updated=$(date -u +%Y-%m-%d)
 
@@ -3306,7 +3306,7 @@ EOF
 track_context_usage() {
     local iteration="$1"
     mkdir -p .loki/context
-    local provider_arg="${LOKI_PROVIDER:-claude}"
+    local provider_arg="${LOKI_PROVIDER:-opencode}"
     local window_arg="${LOKI_CONTEXT_WINDOW_SIZE:-0}"
     python3 "${SCRIPT_DIR}/context-tracker.py" \
         --iteration "$iteration" \
@@ -8633,7 +8633,7 @@ main() {
                     fi
                     shift 2
                 else
-                    log_error "--provider requires a value (claude, codex, gemini, cline, aider)"
+                    log_error "--provider requires a value (opencode, claude, codex, gemini, cline, aider)"
                     exit 1
                 fi
                 ;;
@@ -8667,7 +8667,7 @@ main() {
                 echo "Options:"
                 echo "  --parallel           Enable git worktree-based parallel workflows"
                 echo "  --allow-haiku        Enable Haiku model for fast tier (default: disabled)"
-                echo "  --provider <name>    Provider: claude (default), codex, gemini, cline, aider"
+                echo "  --provider <name>    Provider: opencode (default), claude, codex, gemini, cline, aider"
                 echo "  --bg, --background   Run in background mode"
                 echo "  --interactive-prd    Interactive PRD pre-flight analysis"
                 echo "  --help, -h           Show this help message"

@@ -51,7 +51,7 @@ Every iteration follows the **RARV cycle**: Reason (read state, identify next ta
 ```bash
 npm install -g loki-mode
 loki doctor                        # verify environment
-loki start ./prd.md                # uses Claude Code by default
+loki start ./prd.md                # uses OpenCode by default
 ```
 
 ### Interactive Mode (inside Claude Code)

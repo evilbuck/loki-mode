@@ -289,7 +289,7 @@ detect_sandbox_mode() {
 # Create a worktree sandbox
 create_worktree_sandbox() {
     local prd_path="${1:-}"
-    local provider="${LOKI_PROVIDER:-claude}"
+    local provider="${LOKI_PROVIDER:-opencode}"
 
     local timestamp
     timestamp=$(date +%Y%m%d-%H%M%S)
@@ -377,7 +377,7 @@ EOF
 # Start loki in worktree sandbox
 start_worktree_sandbox() {
     local prd_path="${1:-}"
-    local provider="${LOKI_PROVIDER:-claude}"
+    local provider="${LOKI_PROVIDER:-opencode}"
 
     # Create sandbox if needed
     if ! [[ -f "$WORKTREE_STATE_FILE" ]]; then
@@ -637,7 +637,7 @@ _desktop_build_env_args() {
 
 start_docker_desktop_sandbox() {
     local prd_path="${1:-}"
-    local provider="${LOKI_PROVIDER:-claude}"
+    local provider="${LOKI_PROVIDER:-opencode}"
 
     validate_project_dir || return 1
     warn_missing_api_keys "$provider"
@@ -913,7 +913,7 @@ except: pass
 start_sandbox() {
     # Parse arguments: extract flags before positional args
     local prd_path=""
-    local provider="${LOKI_PROVIDER:-claude}"
+    local provider="${LOKI_PROVIDER:-opencode}"
     local no_mounts=false
     local -a custom_mounts=()
 

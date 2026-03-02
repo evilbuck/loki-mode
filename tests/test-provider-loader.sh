@@ -156,8 +156,14 @@ detected=$(auto_detect_provider)
 if [ -n "$detected" ]; then
     # Verify the detected provider is actually installed
     if check_provider_installed "$detected"; then
-        # Verify priority: if claude is installed, it should be detected
-        if command -v claude >/dev/null 2>&1; then
+        # Verify priority: if opencode is installed, it should be detected first
+        if command -v opencode >/dev/null 2>&1; then
+            if [ "$detected" = "opencode" ]; then
+                log_pass "auto_detect_provider() prioritizes opencode correctly"
+            else
+                log_fail "auto_detect_provider() should return opencode when installed (got: $detected)"
+            fi
+        elif command -v claude >/dev/null 2>&1; then
             if [ "$detected" = "claude" ]; then
                 log_pass "auto_detect_provider() prioritizes claude correctly"
             else
@@ -224,11 +230,11 @@ fi
 # ===========================================
 # Test 7: DEFAULT_PROVIDER value
 # ===========================================
-log_test "DEFAULT_PROVIDER is set to claude"
-if [ "$DEFAULT_PROVIDER" = "claude" ]; then
-    log_pass "DEFAULT_PROVIDER is correctly set to 'claude'"
+log_test "DEFAULT_PROVIDER is set to opencode"
+if [ "$DEFAULT_PROVIDER" = "opencode" ]; then
+    log_pass "DEFAULT_PROVIDER is correctly set to 'opencode'"
 else
-    log_fail "DEFAULT_PROVIDER should be 'claude' (got: $DEFAULT_PROVIDER)"
+    log_fail "DEFAULT_PROVIDER should be 'opencode' (got: $DEFAULT_PROVIDER)"
 fi
 
 # ===========================================

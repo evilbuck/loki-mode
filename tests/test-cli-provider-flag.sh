@@ -51,31 +51,31 @@ else
 fi
 
 # ===========================================
-# Test 2: Default provider is claude
+# Test 2: Default provider is opencode
 # ===========================================
-log_test "Default provider is 'claude'"
-if [ "$DEFAULT_PROVIDER" = "claude" ]; then
-    log_pass "DEFAULT_PROVIDER is correctly set to 'claude'"
+log_test "Default provider is 'opencode'"
+if [ "$DEFAULT_PROVIDER" = "opencode" ]; then
+    log_pass "DEFAULT_PROVIDER is correctly set to 'opencode'"
 else
-    log_fail "DEFAULT_PROVIDER should be 'claude' (got: $DEFAULT_PROVIDER)"
+    log_fail "DEFAULT_PROVIDER should be 'opencode' (got: $DEFAULT_PROVIDER)"
 fi
 
 # ===========================================
-# Test 3: LOKI_PROVIDER env var defaults to claude
+# Test 3: LOKI_PROVIDER env var defaults to opencode
 # ===========================================
-log_test "LOKI_PROVIDER defaults to 'claude' when unset"
+log_test "LOKI_PROVIDER defaults to 'opencode' when unset"
 
 # Run in subshell with unset LOKI_PROVIDER
 result=$(
     unset LOKI_PROVIDER
-    LOKI_PROVIDER=${LOKI_PROVIDER:-claude}
+    LOKI_PROVIDER=${LOKI_PROVIDER:-opencode}
     echo "$LOKI_PROVIDER"
 )
 
-if [ "$result" = "claude" ]; then
-    log_pass "LOKI_PROVIDER correctly defaults to 'claude'"
+if [ "$result" = "opencode" ]; then
+    log_pass "LOKI_PROVIDER correctly defaults to 'opencode'"
 else
-    log_fail "LOKI_PROVIDER should default to 'claude' (got: $result)"
+    log_fail "LOKI_PROVIDER should default to 'opencode' (got: $result)"
 fi
 
 # ===========================================
@@ -409,7 +409,7 @@ log_test "Precedence order: --provider flag > LOKI_PROVIDER env > default"
 
 # Simulate full precedence chain
 test_full_precedence() {
-    local default_provider="claude"
+    local default_provider="opencode"
     local env_provider="${1:-}"
     local flag_provider="${2:-}"
 
@@ -429,12 +429,12 @@ test_full_precedence() {
     echo "$result"
 }
 
-# Test case 1: All unset -> default (claude)
+# Test case 1: All unset -> default (opencode)
 result=$(test_full_precedence "" "")
-if [ "$result" = "claude" ]; then
-    log_pass "All unset -> default 'claude'"
+if [ "$result" = "opencode" ]; then
+    log_pass "All unset -> default 'opencode'"
 else
-    log_fail "All unset should default to 'claude' (got: '$result')"
+    log_fail "All unset should default to 'opencode' (got: '$result')"
 fi
 
 # Test case 2: Env set, no flag -> env
