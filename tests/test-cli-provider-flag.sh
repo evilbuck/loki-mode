@@ -371,7 +371,7 @@ fi
 # ===========================================
 log_test "SUPPORTED_PROVIDERS array contains expected providers"
 
-expected_providers=("claude" "codex" "gemini" "cline" "aider")
+expected_providers=("claude" "codex" "gemini" "cline" "aider" "opencode")
 
 if [ ${#SUPPORTED_PROVIDERS[@]} -eq ${#expected_providers[@]} ]; then
     all_match=true
@@ -383,12 +383,12 @@ if [ ${#SUPPORTED_PROVIDERS[@]} -eq ${#expected_providers[@]} ]; then
     done
 
     if $all_match; then
-        log_pass "SUPPORTED_PROVIDERS contains (claude, codex, gemini, cline, aider) in order"
+        log_pass "SUPPORTED_PROVIDERS contains (claude, codex, gemini, cline, aider, opencode) in order"
     else
         log_fail "SUPPORTED_PROVIDERS has incorrect values"
     fi
 else
-    log_fail "SUPPORTED_PROVIDERS should have 5 entries (got: ${#SUPPORTED_PROVIDERS[@]})"
+    log_fail "SUPPORTED_PROVIDERS should have 6 entries (got: ${#SUPPORTED_PROVIDERS[@]})"
 fi
 
 # ===========================================

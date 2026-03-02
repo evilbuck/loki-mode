@@ -203,8 +203,8 @@ fi
 # Test 6: SUPPORTED_PROVIDERS array
 # ===========================================
 log_test "SUPPORTED_PROVIDERS array contents"
-if [ ${#SUPPORTED_PROVIDERS[@]} -eq 5 ]; then
-    expected=("claude" "codex" "gemini" "cline" "aider")
+if [ ${#SUPPORTED_PROVIDERS[@]} -eq 6 ]; then
+    expected=("claude" "codex" "gemini" "cline" "aider" "opencode")
     all_match=true
     for i in "${!expected[@]}"; do
         if [ "${SUPPORTED_PROVIDERS[$i]}" != "${expected[$i]}" ]; then
@@ -218,7 +218,7 @@ if [ ${#SUPPORTED_PROVIDERS[@]} -eq 5 ]; then
         log_fail "SUPPORTED_PROVIDERS order mismatch"
     fi
 else
-    log_fail "SUPPORTED_PROVIDERS should have 5 entries (got: ${#SUPPORTED_PROVIDERS[@]})"
+    log_fail "SUPPORTED_PROVIDERS should have 6 entries (got: ${#SUPPORTED_PROVIDERS[@]})"
 fi
 
 # ===========================================

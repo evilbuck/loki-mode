@@ -1,25 +1,26 @@
 # Multi-Provider Support
 
-Loki Mode v5.0.0 supports five AI providers for autonomous execution.
+Loki Mode v5.0.0 supports six AI providers for autonomous execution.
 
 ## Provider Comparison
 
 > **CLI Flags Verified:** The autonomous mode flags have been verified against actual CLI help output:
 > - Claude: `--dangerously-skip-permissions` (verified)
+> - OpenCode: `run` subcommand with `OPENCODE_PERMISSION='{"*":"allow"}'`
 > - Codex: `--full-auto` (recommended, v0.98.0) or `exec --dangerously-bypass-approvals-and-sandbox` (legacy)
 > - Gemini: `--approval-mode=yolo` (v0.27.3+) - Note: `-p` prompt flag is deprecated, using positional prompts
 
-| Feature | Claude Code | OpenAI Codex | Gemini CLI | Cline CLI | Aider |
-|---------|-------------|--------------|------------|-----------|-------|
-| **Full Features** | Yes | No (Degraded) | No (Degraded) | Near-Full (Tier 2) | No (Degraded) |
-| **Task Tool (Subagents)** | Yes | No | No | Yes (Subagents) | No |
-| **Parallel Agents** | Yes (10+) | No | No | No | No |
-| **MCP Integration** | Yes | Yes (basic) | No | Yes | No |
-| **Context Window** | 200K | 400K | 1M | Varies by provider | Varies by provider |
-| **Max Output Tokens** | 128K | 32K | 64K | Varies by provider | Varies by provider |
-| **Model Tiers** | 3 (opus/sonnet/haiku) | 1 (effort param) | 1 (thinking param) | 1 (external) | 1 (external) |
-| **Multi-Provider** | Claude only | OpenAI only | Gemini only | 12+ providers | 18+ providers |
-| **Skill Directory** | ~/.claude/skills | None | None | None | None |
+| Feature | Claude Code | OpenCode | OpenAI Codex | Gemini CLI | Cline CLI | Aider |
+|---------|-------------|----------|--------------|------------|-----------|-------|
+| **Full Features** | Yes | Yes | No (Degraded) | No (Degraded) | Near-Full (Tier 2) | No (Degraded) |
+| **Task Tool (Subagents)** | Yes | Yes | No | No | Yes (Subagents) | No |
+| **Parallel Agents** | Yes (10+) | Yes (10+) | No | No | No | No |
+| **MCP Integration** | Yes | Yes | Yes (basic) | No | Yes | No |
+| **Context Window** | 200K | Varies | 400K | 1M | Varies | Varies |
+| **Max Output Tokens** | 128K | Varies | 32K | 64K | Varies | Varies |
+| **Model Tiers** | 3 (opus/sonnet/haiku) | 3 (configurable) | 1 (effort param) | 1 (thinking param) | 1 (external) | 1 (external) |
+| **Multi-Provider** | Claude only | 75+ providers | OpenAI only | Gemini only | 12+ providers | 18+ providers |
+| **Skill Directory** | ~/.claude/skills | ~/.opencode/agent | None | None | None | None |
 
 ## Provider Selection
 
@@ -54,6 +55,69 @@ Task(model="opus", ...)    # Planning tier
 Task(model="sonnet", ...)  # Development tier
 Task(model="haiku", ...)   # Fast tier (parallelize)
 ```
+
+---
+
+## OpenCode (Full Features, 75+ Providers)
+
+**Best for:** Teams wanting Claude Code-like experience with extensive model provider support. Open-source alternative with identical feature set.
+
+**Capabilities:**
+- Task tool for spawning subagents (equivalent to Claude Code)
+- Parallel execution (10+ agents simultaneously)
+- MCP server integration
+- JSON structured output for agent tracking
+- 75+ model providers via AI SDK integration
+- Three tier-mapped models (configurable via env vars)
+- Context window and output tokens vary by underlying provider
+
+**One-Time Setup:**
+```bash
+# Install OpenCode
+npm install -g @anthropic-ai/opencode  # or via brew/pip as available
+
+# Authenticate providers (choose based on usage)
+opencode auth login --provider anthropic
+opencode auth login --provider openai
+opencode auth login --provider github  # GitHub Copilot
+```
+
+**Usage with Loki:**
+```bash
+# Basic usage with default models (Anthropic)
+LOKI_PROVIDER=opencode ./autonomy/loki start ./prd.md
+
+# With different provider
+LOKI_OPENCODE_MODEL_PLANNING=openai/gpt-5-3
+LOKI_OPENCODE_MODEL_DEV=openai/gpt-4o
+LOKI_OPENCODE_MODEL_FAST=github/copilot
+LOKI_PROVIDER=opencode ./autonomy/loki start ./prd.md
+
+# With no-autonomy sanity checks
+LOKI_PROVIDER=opencode ./autonomy/run.sh --provider opencode ./prd.md
+```
+
+**Invocation:**
+```bash
+# Loki handles autonomy via OPENCODE_PERMISSION env var
+OPENCODE_PERMISSION='{"*":"allow"}' opencode run -m provider/model "$prompt"
+```
+
+**Model Selection:**
+```python
+# Via LOKI_OPENCODE_MODEL_* env vars
+LOKI_OPENCODE_MODEL_PLANNING=anthropic/claude-opus-4-6      # Planning tier
+LOKI_OPENCODE_MODEL_DEV=anthropic/claude-sonnet-4-5         # Development tier
+LOKI_OPENCODE_MODEL_FAST=anthropic/claude-haiku-4-5         # Fast tier
+```
+
+**Environment Variables:**
+| Variable | Default | Description |
+|---|---|---|
+| `LOKI_OPENCODE_MODEL_PLANNING` | `anthropic/claude-opus-4-6` | Model for planning tier |
+| `LOKI_OPENCODE_MODEL_DEV` | `anthropic/claude-sonnet-4-5` | Model for development tier |
+| `LOKI_OPENCODE_MODEL_FAST` | `anthropic/claude-haiku-4-5` | Model for fast tier |
+| `LOKI_OPENCODE_FLAGS` | (unset) | Additional flags to pass to opencode |
 
 ---
 

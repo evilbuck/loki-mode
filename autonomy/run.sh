@@ -2929,6 +2929,34 @@ invoke_aider_capture() {
 }
 
 #===============================================================================
+# OpenCode Invocation (Tier 1 - Full Features)
+#===============================================================================
+
+# Invoke OpenCode in autonomous mode with JSON output for agent tracking
+# Usage: invoke_opencode "prompt" [additional args...]
+invoke_opencode() {
+    local prompt="$1"
+    shift
+    local model="${LOKI_OPENCODE_MODEL:-${PROVIDER_MODEL_DEVELOPMENT:-anthropic/claude-sonnet-4-5}}"
+    local extra_flags="${LOKI_OPENCODE_FLAGS:-}"
+    # shellcheck disable=SC2086
+    OPENCODE_PERMISSION='{"*":"allow"}' \
+    opencode run -m "$model" $extra_flags "$prompt" "$@" 2>&1
+}
+
+# Invoke OpenCode and capture output (for variable assignment)
+# Usage: result=$(invoke_opencode_capture "prompt")
+invoke_opencode_capture() {
+    local prompt="$1"
+    shift
+    local model="${LOKI_OPENCODE_MODEL:-${PROVIDER_MODEL_DEVELOPMENT:-anthropic/claude-sonnet-4-5}}"
+    local extra_flags="${LOKI_OPENCODE_FLAGS:-}"
+    # shellcheck disable=SC2086
+    OPENCODE_PERMISSION='{"*":"allow"}' \
+    opencode run -m "$model" $extra_flags "$prompt" "$@" 2>&1
+}
+
+#===============================================================================
 # Copy Skill Files to Project Directory
 #===============================================================================
 
@@ -7844,6 +7872,170 @@ if __name__ == "__main__":
                 echo "[loki] Aider model: ${LOKI_AIDER_MODEL:-claude-3.7-sonnet}, tier: $tier_param" >> "$log_file"
                 echo "[loki] Aider model: ${LOKI_AIDER_MODEL:-claude-3.7-sonnet}, tier: $tier_param" >> "$agent_log"
                 { invoke_aider "$prompt" 2>&1 | tee -a "$log_file" "$agent_log"; \
+                } && exit_code=0 || exit_code=$?
+                ;;
+
+            opencode)
+                # OpenCode: Tier 1 - full features with JSON output for agent tracking
+                # Uses --format json for structured output (similar to Claude's stream-json)
+                # Model selection via -m flag in provider/model format
+                local opencode_model
+                opencode_model=$(resolve_model_for_tier "$CURRENT_TIER" 2>/dev/null || echo "${PROVIDER_MODEL_DEVELOPMENT:-anthropic/claude-sonnet-4-5}")
+                echo "[loki] OpenCode model: $opencode_model, tier: $CURRENT_TIER ($tier_param)" >> "$log_file"
+                echo "[loki] OpenCode model: $opencode_model, tier: $CURRENT_TIER ($tier_param)" >> "$agent_log"
+                
+                { LOKI_CURRENT_MODEL="$tier_param" \
+                OPENCODE_PERMISSION='{"*":"allow"}' \
+                opencode run --format json -m "$opencode_model" "$prompt" 2>&1 | \
+                tee -a "$log_file" "$agent_log" | \
+                python3 -u -c '
+import sys
+import json
+import os
+from datetime import datetime, timezone
+
+# ANSI colors
+CYAN = "\033[0;36m"
+GREEN = "\033[0;32m"
+YELLOW = "\033[1;33m"
+MAGENTA = "\033[0;35m"
+DIM = "\033[2m"
+NC = "\033[0m"
+
+# Get current model tier from environment
+CURRENT_MODEL = os.environ.get("LOKI_CURRENT_MODEL", "sonnet")
+
+# Agent tracking
+AGENTS_FILE = ".loki/state/agents.json"
+active_agents = {}
+orchestrator_id = "orchestrator-main"
+session_start = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+def init_orchestrator():
+    active_agents[orchestrator_id] = {
+        "agent_id": orchestrator_id,
+        "tool_id": orchestrator_id,
+        "agent_type": "orchestrator",
+        "model": CURRENT_MODEL,
+        "current_task": "Initializing...",
+        "status": "active",
+        "spawned_at": session_start,
+        "tasks_completed": [],
+        "tool_count": 0
+    }
+    save_agents()
+
+def update_orchestrator_task(tool_name, description=""):
+    if orchestrator_id in active_agents:
+        active_agents[orchestrator_id]["tool_count"] = active_agents[orchestrator_id].get("tool_count", 0) + 1
+        if description:
+            active_agents[orchestrator_id]["current_task"] = f"{tool_name}: {description[:80]}"
+        else:
+            active_agents[orchestrator_id]["current_task"] = f"Using {tool_name}..."
+        save_agents()
+
+def load_agents():
+    try:
+        if os.path.exists(AGENTS_FILE):
+            with open(AGENTS_FILE, "r") as f:
+                data = json.load(f)
+                return {a.get("tool_id", a.get("agent_id")): a for a in data if isinstance(a, dict)}
+    except Exception:
+        pass
+    return {}
+
+def save_agents():
+    try:
+        os.makedirs(os.path.dirname(AGENTS_FILE), exist_ok=True)
+        with open(AGENTS_FILE, "w") as f:
+            json.dump(list(active_agents.values()), f, indent=2)
+    except Exception:
+        pass
+
+def process_stream():
+    init_orchestrator()
+    
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        
+        try:
+            data = json.loads(line)
+            event_type = data.get("type", "")
+            
+            if event_type == "tool_use" or "tool" in str(event_type).lower():
+                tool_name = data.get("tool", data.get("name", "unknown"))
+                tool_id = data.get("id", data.get("tool_id", ""))
+                description = data.get("input", {}).get("description", "")
+                
+                if tool_id and tool_id not in active_agents:
+                    active_agents[tool_id] = {
+                        "agent_id": tool_id,
+                        "tool_id": tool_id,
+                        "agent_type": "subagent",
+                        "model": CURRENT_MODEL,
+                        "current_task": description[:80] if description else f"Running {tool_name}...",
+                        "status": "active",
+                        "spawned_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                        "parent": orchestrator_id
+                    }
+                    save_agents()
+                    print(f"{MAGENTA}[Agent Spawned: {tool_name}]{NC} ", end="", flush=True)
+                else:
+                    update_orchestrator_task(tool_name, description)
+                    print(f"{CYAN}[{tool_name}]{NC} ", end="", flush=True)
+            
+            elif event_type == "tool_result" or "result" in str(event_type).lower():
+                tool_id = data.get("id", data.get("tool_id", ""))
+                if tool_id in active_agents:
+                    active_agents[tool_id]["status"] = "completed"
+                    active_agents[tool_id]["completed_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+                    save_agents()
+                    print(f"{DIM}[Agent Complete]{NC} ", end="", flush=True)
+                else:
+                    print(f"{DIM}[Result]{NC} ", end="", flush=True)
+            
+            elif event_type == "text" or "content" in data:
+                content = data.get("content", data.get("text", ""))
+                if content:
+                    print(content, end="", flush=True)
+            
+            elif event_type == "error":
+                error_msg = data.get("error", data.get("message", "Unknown error"))
+                print(f"{YELLOW}[Error: {error_msg}]{NC}", file=sys.stderr, flush=True)
+            
+            elif event_type == "done" or event_type == "end":
+                completed_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+                for agent_id in active_agents:
+                    if active_agents[agent_id].get("status") == "active":
+                        active_agents[agent_id]["status"] = "completed"
+                        active_agents[agent_id]["completed_at"] = completed_at
+                        active_agents[agent_id]["current_task"] = "Session complete"
+                save_agents()
+                print(f"\n{GREEN}[Session complete]{NC}", flush=True)
+                is_error = data.get("is_error", False)
+                sys.exit(1 if is_error else 0)
+            
+            else:
+                # Unknown event type - print raw for debugging
+                if os.environ.get("LOKI_DEBUG"):
+                    print(f"{DIM}[{event_type}]{NC} ", end="", flush=True)
+        
+        except json.JSONDecodeError:
+            # Not JSON, print as-is
+            print(line, flush=True)
+        except Exception as e:
+            print(f"{YELLOW}[Parse error: {e}]{NC}", file=sys.stderr)
+
+if __name__ == "__main__":
+    try:
+        process_stream()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except BrokenPipeError:
+        sys.exit(0)
+'
                 } && exit_code=0 || exit_code=$?
                 ;;
 

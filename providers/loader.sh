@@ -5,7 +5,7 @@
 PROVIDERS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # List of supported providers
-SUPPORTED_PROVIDERS=("claude" "codex" "gemini" "cline" "aider")
+SUPPORTED_PROVIDERS=("claude" "codex" "gemini" "cline" "aider" "opencode")
 
 # Default provider
 DEFAULT_PROVIDER="claude"
@@ -172,8 +172,8 @@ print_capability_matrix() {
 
 # Auto-detect best available provider
 auto_detect_provider() {
-    # Prefer Claude (full features), then Codex, then Gemini
-    for p in claude codex gemini; do
+    # Prefer Claude (full features), then OpenCode (Tier 1), then Codex, then Gemini
+    for p in claude opencode codex gemini; do
         if check_provider_installed "$p"; then
             echo "$p"
             return 0
